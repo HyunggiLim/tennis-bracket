@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎾 테니스 동호회 대진표</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#2d6a4f;--green-light:#40916c;--green-pale:#d8f3dc;
+  --yellow:#f4d03f;--yellow-dark:#d4ac0d;
+  --bg:#f0f7f1;--white:#fff;--gray:#6c757d;--dark:#1a2f23;
+  --shadow:0 4px 20px rgba(45,106,79,.15);
+  --A:#c0392b;--B:#e67e22;--C:#2980b9;--D:#8e44ad;--E:#27ae60;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);min-height:100vh;color:var(--dark)}
+header{background:var(--green);color:#fff;padding:18px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 3px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:100}
+header h1{font-family:'Black Han Sans',sans-serif;font-size:1.6rem}
+header .sub{font-size:.8rem;opacity:.75;margin-top:2px}
+.ball{width:40px;height:40px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:inset -3px -3px 6px rgba(0,0,0,.2);flex-shrink:0}
+.container{max-width:1100px;margin:0 auto;padding:24px 16px}
+.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow)}
+.card-title{font-family:'Black Han Sans',sans-serif;font-size:1.1rem;color:var(--green);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.court-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.court-label{font-weight:500;font-size:.9rem;color:var(--gray);min-width:70px}
+.court-btn{padding:8px 20px;border:2px solid var(--green-light);border-radius:30px;background:#fff;color:var(--green);font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s}
+.court-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+.court-btn:hover:not(.active){background:var(--green-pale)}
+.grade-section{margin-bottom:20px}
+.grade-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.grade-badge{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans',sans-serif;font-size:1rem;color:#fff;flex-shrink:0}
+.grade-badge.A{background:var(--A)}.grade-badge.B{background:var(--B)}.grade-badge.C{background:var(--C)}.grade-badge.D{background:var(--D)}.grade-badge.E{background:var(--E)}
+.grade-desc{font-size:.82rem;color:var(--gray)}
+.players-grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f8fdf9;border-radius:10px;border:1.5px solid #e0f0e5;min-height:52px}
+.player-chip{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:20px;background:#fff;border:1.5px solid #ddd;font-size:.85rem;cursor:pointer;transition:all .15s;user-select:none}
+.player-chip.A{border-color:var(--A)}.player-chip.A.selected{background:#fdecea}
+.player-chip.B{border-color:var(--B)}.player-chip.B.selected{background:#fef0e7}
+.player-chip.C{border-color:var(--C)}.player-chip.C.selected{background:#e8f4fd}
+.player-chip.D{border-color:var(--D)}.player-chip.D.selected{background:#f5eef8}
+.player-chip.E{border-color:var(--E)}.player-chip.E.selected{background:#eafaf1}
+.chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.A .chip-dot{background:var(--A)}.B .chip-dot{background:var(--B)}.C .chip-dot{background:var(--C)}.D .chip-dot{background:var(--D)}.E .chip-dot{background:var(--E)}
+.chip-del{color:#bbb;font-size:.9rem;margin-left:2px;transition:color .15s}
+.player-chip:hover .chip-del{color:#888}
+.add-player-row{display:flex;gap:8px;margin-top:10px}
+.add-player-row input{flex:1;padding:9px 14px;border:1.5px solid #ddd;border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.add-player-row input:focus{border-color:var(--green-light)}
+.add-player-row input::placeholder{color:#ccc}
+.btn{padding:9px 18px;border:none;border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-light)}
+.btn-yellow{background:var(--yellow);color:var(--dark)}.btn-yellow:hover{background:var(--yellow-dark);color:#fff}
+.btn-gray{background:#e9ecef;color:var(--gray)}.btn-gray:hover{background:#dee2e6}
+.stats-bar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:14px 20px;background:var(--green-pale);border-radius:12px;margin-bottom:20px}
+.stat-item{font-size:.85rem;color:var(--green)}.stat-item strong{font-size:1rem;color:var(--dark)}
+.stat-warn{color:#c0392b;font-size:.83rem;font-weight:600}
+.generate-wrap{text-align:center;margin-bottom:28px}
+.btn-generate{padding:14px 40px;font-size:1.1rem;border-radius:40px;background:var(--green);color:#fff;border:none;font-family:'Black Han Sans',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(45,106,79,.35);transition:all .2s;letter-spacing:.5px}
+.btn-generate:hover{background:var(--green-light);transform:translateY(-2px);box-shadow:0 6px 20px rgba(45,106,79,.4)}
+.btn-generate:disabled{background:#bbb;box-shadow:none;cursor:not-allowed;transform:none}
+.bracket-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.round-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.round-tab{padding:7px 16px;border-radius:20px;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s}
+.round-tab.active{background:var(--green);color:#fff}
+.courts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.court-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px rgba(0,0,0,.1);transition:transform .2s}
+.court-card:hover{transform:translateY(-3px)}
+.court-card-header{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+.court-card-header.premium{background:linear-gradient(135deg,#1a6b3c,#2d8a55)}
+.court-card-header.normal{background:linear-gradient(135deg,#4a7c59,#5a9469)}
+.court-num{font-family:'Black Han Sans',sans-serif;font-size:1rem}
+.court-type-badge{font-size:.72rem;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.25)}
+.court-body{padding:14px 16px}
+.match-label{font-size:.75rem;font-weight:700;color:var(--gray);letter-spacing:.5px;margin-bottom:10px;text-transform:uppercase}
+.team-vs{display:flex;align-items:center;gap:8px}
+.team-box{flex:1;background:#f8fdf9;border-radius:8px;padding:10px;border:1.5px solid #e0f0e5}
+.team-box.warn{background:#fffbea;border-color:#f4d03f}
+.team-info{font-size:.72rem;color:#888;margin-bottom:6px;font-weight:600}
+.team-players{display:flex;flex-direction:column;gap:5px}
+.player-tag{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:500;padding:3px 6px;border-radius:6px;cursor:pointer;transition:background .15s}
+.player-tag:hover{background:var(--green-pale)}
+.player-grade{font-size:.7rem;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;flex-shrink:0}
+.player-grade.A{background:var(--A)}.player-grade.B{background:var(--B)}.player-grade.C{background:var(--C)}.player-grade.D{background:var(--D)}.player-grade.E{background:var(--E)}
+.vs-badge{font-family:'Black Han Sans',sans-serif;font-size:.9rem;color:var(--green);flex-shrink:0}
+.warn-badge{display:inline-block;font-size:.7rem;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700}
+.all-rounds{display:flex;flex-direction:column;gap:28px}
+.round-title{font-family:'Black Han Sans',sans-serif;font-size:1.1rem;color:var(--green);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--green-pale)}
+.rest-bar{margin-top:14px;padding:10px 14px;background:#fff8e1;border-radius:8px;border-left:3px solid var(--yellow-dark);font-size:.85rem;color:#7d6608}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:480px;box-shadow:0 8px 40px rgba(0,0,0,.3);animation:fadeIn .2s ease}
+.modal-title{font-family:'Black Han Sans',sans-serif;font-size:1.1rem;color:var(--green);margin-bottom:16px}
+.modal-label{font-size:.78rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+.swap-grid{display:flex;flex-wrap:wrap;gap:6px}
+.swap-chip{padding:5px 10px;border-radius:16px;border:2px solid #ddd;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .15s;background:#fff}
+.swap-chip:hover{background:var(--green-pale);border-color:var(--green-light)}
+.swap-chip.self{opacity:.4;cursor:default}
+.swap-chip.A{color:var(--A)}.swap-chip.B{color:var(--B)}.swap-chip.C{color:var(--C)}.swap-chip.D{color:var(--D)}.swap-chip.E{color:var(--E)}
+.modal-footer{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+@media print{header,.card:not(.result-card),.generate-wrap,.bracket-header{display:none}.courts-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.courts-grid{grid-template-columns:1fr}.stats-bar{gap:10px}}
+.hidden{display:none!important}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeIn .35s ease forwards}
+</style>
+</head>
+<body>
+<header>
+  <div class="ball">🎾</div>
+  <div><h1>테니스 동호회 대진표</h1><div class="sub">자동 매칭 · 4라운드 · 복식 우선</div></div>
+</header>
+<div class="container">
+  <div class="card">
+    <div class="card-title">⚙️ 오늘의 설정</div>
+    <div id="grade-sections"></div>
+    <div class="stats-bar">
+      <span class="stat-item">참가 <strong id="st-total">0</strong>명</span>
+      <span class="stat-item">코트 <strong id="st-courts">-</strong></span>
+      <span class="stat-item">경기 <strong id="st-matches">-</strong>/라운드</span>
+      <span id="st-warn" class="stat-warn hidden"></span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-gray" onclick="loadSample()">📋 예시 데이터</button>
+      <button class="btn btn-gray" onclick="clearAll()">🗑️ 초기화</button>
+    </div>
+  </div>
+  <div class="generate-wrap">
+    <button class="btn-generate" id="btn-gen" onclick="generate()" disabled>🎾 대진표 생성하기</button>
+  </div>
+  <div id="result" class="hidden card result-card">
+    <div class="bracket-header">
+      <div class="card-title" style="margin:0">📋 대진표</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="round-tabs" id="round-tabs"></div>
+        <button class="btn btn-yellow" onclick="window.print()">🖨️ 인쇄</button>
+        <button class="btn btn-green" onclick="generate()">🔀 다시 뽑기</button>
+      </div>
+    </div>
+    <div id="bracket-content"></div>
+  </div>
+</div>
+
+<!-- 편집 모달 -->
+<div id="edit-modal" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">✏️ 선수 교체</div>
+    <div class="modal-label">교체할 선수</div>
+    <div id="modal-from" style="font-weight:700;font-size:1rem;padding:6px 0"></div>
+    <div class="modal-label">바꿀 선수 (이번 라운드)</div>
+    <div class="swap-grid" id="modal-grid"></div>
+    <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal()">취소</button></div>
+  </div>
+</div>
+
+<script>
+// ── 상수 ──
+const GRADES = ['A','B','C','D','E'];
+const GRADE_LABELS = {A:'최상급',B:'상급',C:'중급',D:'초급',E:'입문'};
+const GS = {A:5,B:4,C:3,D:2,E:1}; // Grade Score
+
+// A+E는 항상 금지
+// A+D, B+E는 4라운드 중 1번만 허용 (mixedUsed로 추적)
+function okPartner(g1,g2,mixedUsed){
+  if((g1==='A'&&g2==='E')||(g1==='E'&&g2==='A')) return false;
+  const isMixed=(g1==='A'&&g2==='D')||(g1==='D'&&g2==='A')
+              ||(g1==='B'&&g2==='E')||(g1==='E'&&g2==='B');
+  if(isMixed) return mixedUsed < 1; // 1번만 허용
+  return true;
+}
+
+// ── 상태 ──
+let courts = 5;
+let players = {A:[],B:[],C:[],D:[],E:[]};
+let scheduleData = null;
+let currentRound = 'all';
+
+// ── 초기화 ──
+function init(){
+  renderGradeSections();
+  updateStats();
+}
+
+// 인원수에 따라 코트 수 자동 계산
+function autoCourts(total){
+  if(total <= 15) return 3;
+  if(total <= 19) return 4;
+  if(total <= 23) return 5;
+  return 6;
+}
+
+function renderGradeSections(){
+  const c = document.getElementById('grade-sections');
+  c.innerHTML = GRADES.map(g=>`
+    <div class="grade-section">
+      <div class="grade-header">
+        <div class="grade-badge ${g}">${g}</div>
+        <div><div style="font-weight:600;font-size:.9rem">${GRADE_LABELS[g]}</div>
+        <div class="grade-desc" id="cnt-${g}">0명</div></div>
+      </div>
+      <div class="players-grid" id="grid-${g}"></div>
+      <div class="add-player-row">
+        <input type="text" id="inp-${g}" placeholder="${g}등급 이름 입력 후 Enter"
+          onkeydown="if(event.key==='Enter')addPlayer('${g}')">
+        <button class="btn btn-green" onclick="addPlayer('${g}')">+ 추가</button>
+      </div>
+    </div>`).join('');
+}
+
+function addPlayer(grade){
+  const inp = document.getElementById('inp-'+grade);
+  const name = inp.value.trim();
+  if(!name) return;
+  players[grade].push({name,grade});
+  inp.value='';
+  renderGrid(grade);
+  updateStats();
+}
+
+function removePlayer(grade,idx){
+  players[grade].splice(idx,1);
+  renderGrid(grade);
+  updateStats();
+}
+
+function renderGrid(grade){
+  const grid = document.getElementById('grid-'+grade);
+  grid.innerHTML = players[grade].map((p,i)=>`
+    <div class="player-chip ${grade} selected">
+      <span class="chip-dot"></span><span>${p.name}</span>
+      <span class="chip-del" onclick="removePlayer('${grade}',${i})">✕</span>
+    </div>`).join('');
+  document.getElementById('cnt-'+grade).textContent = players[grade].length+'명';
+}
+
+function allPlayers(){ return GRADES.flatMap(g=>players[g]); }
+
+function updateStats(){
+  const all=allPlayers();
+  const total=all.length;
+  const c=autoCourts(total);
+  const rem=total%4;
+  const hasSingles=rem===2||rem===3;
+  const singlesRestN=rem===3?1:0;
+  const doublesCount=hasSingles?(total-2-singlesRestN):total-rem;
+  const m=Math.min(c,Math.floor(doublesCount/4));
+  document.getElementById('st-total').textContent=total;
+  document.getElementById('st-courts').textContent=total<4?'-':c+'코트';
+  document.getElementById('st-matches').textContent=total<4?'-':m+(hasSingles?'+단식1':'');
+  const warn=document.getElementById('st-warn');
+  if(total<4){ warn.textContent='⚠️ 최소 4명 필요'; warn.classList.remove('hidden'); }
+  else if(rem===2){ warn.textContent='🎯 A/B/C 우선 2명 단식 배정'; warn.classList.remove('hidden'); }
+  else if(rem===3){ warn.textContent='🎯 단식 1경기 + 1명 순환 대기'; warn.classList.remove('hidden'); }
+  else if(rem===1){
+    const oddGs=GRADES.filter(g=>players[g].length%2!==0);
+    warn.textContent=`😴 홀수 등급(${oddGs.join(',')})에서 라운드마다 1명 순환 대기`;
+    warn.classList.remove('hidden');
+  }
+  else{ warn.classList.add('hidden'); }
+  document.getElementById('btn-gen').disabled=total<4;
+}
+
+// ══════════════════════════════
+//  매칭 알고리즘
+// ══════════════════════════════
+
+// 4명 그룹에서 유효한 모든 팀 분할 반환
+function getSplits(g, mixedUsed){
+  const [a,b,c,d]=g, res=[];
+  for(const [t1,t2] of [[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]]){
+    if(!okPartner(t1[0].grade,t1[1].grade,mixedUsed)) continue;
+    if(!okPartner(t2[0].grade,t2[1].grade,mixedUsed)) continue;
+    const s1=GS[t1[0].grade]+GS[t1[1].grade], s2=GS[t2[0].grade]+GS[t2[1].grade];
+    const combo1=[t1[0].grade,t1[1].grade].sort().join('');
+    const combo2=[t2[0].grade,t2[1].grade].sort().join('');
+    // mixed 조합(AD,BE)이 포함된 분할인지 체크
+    const usesMixed=(g1,g2)=>((g1==='A'&&g2==='D')||(g1==='D'&&g2==='A')||(g1==='B'&&g2==='E')||(g1==='E'&&g2==='B'));
+    const hasMixed=usesMixed(t1[0].grade,t1[1].grade)||usesMixed(t2[0].grade,t2[1].grade);
+    if(combo1!==combo2) continue;
+    res.push({t1,t2,avg:(s1+s2)/2,diff:0,hasMixed});
+  }
+  if(!res.length){
+    for(const [t1,t2] of [[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]]){
+      if(!okPartner(t1[0].grade,t1[1].grade,mixedUsed)) continue;
+      if(!okPartner(t2[0].grade,t2[1].grade,mixedUsed)) continue;
+      const s1=GS[t1[0].grade]+GS[t1[1].grade], s2=GS[t2[0].grade]+GS[t2[1].grade];
+      const usesMixed=(g1,g2)=>((g1==='A'&&g2==='D')||(g1==='D'&&g2==='A')||(g1==='B'&&g2==='E')||(g1==='E'&&g2==='B'));
+      const hasMixed=usesMixed(t1[0].grade,t1[1].grade)||usesMixed(t2[0].grade,t2[1].grade);
+      if(s1===s2) res.push({t1,t2,avg:s1,diff:0,hasMixed});
+    }
+  }
+  if(!res.length){
+    for(const [t1,t2] of [[[a,b],[c,d]],[[a,c],[b,d]],[[a,d],[b,c]]]){
+      if(!okPartner(t1[0].grade,t1[1].grade,mixedUsed)) continue;
+      if(!okPartner(t2[0].grade,t2[1].grade,mixedUsed)) continue;
+      const s1=GS[t1[0].grade]+GS[t1[1].grade], s2=GS[t2[0].grade]+GS[t2[1].grade];
+      const usesMixed=(g1,g2)=>((g1==='A'&&g2==='D')||(g1==='D'&&g2==='A')||(g1==='B'&&g2==='E')||(g1==='E'&&g2==='B'));
+      const hasMixed=usesMixed(t1[0].grade,t1[1].grade)||usesMixed(t2[0].grade,t2[1].grade);
+      res.push({t1,t2,avg:(s1+s2)/2,diff:Math.abs(s1-s2),hasMixed});
+    }
+  }
+  if(!res.length){
+    const s1=GS[a.grade]+GS[b.grade], s2=GS[c.grade]+GS[d.grade];
+    res.push({t1:[a,b],t2:[c,d],avg:(s1+s2)/2,diff:Math.abs(s1-s2),hasMixed:false});
+  }
+  return res;
+}
+
+// 분할 중 히스토리 고려 최선 선택
+function bestSplit(splits,PC,OC){
+  let best=null,bv=Infinity;
+  for(const sp of splits){
+    const {t1,t2}=sp;
+    const combo1=[t1[0].grade,t1[1].grade].sort().join('');
+    const combo2=[t2[0].grade,t2[1].grade].sort().join('');
+    const comboPenalty = combo1===combo2 ? 0 : 50; // 조합 불일치 강한 패널티
+    const v = comboPenalty
+      + sp.diff*8
+      + (PC[t1[0].id][t1[1].id]+PC[t2[0].id][t2[1].id])*3
+      + OC[t1[0].id][t2[0].id]+OC[t1[0].id][t2[1].id]
+      + OC[t1[1].id][t2[0].id]+OC[t1[1].id][t2[1].id]
+      + Math.random()*0.5;
+    if(v<bv){bv=v;best=sp;}
+  }
+  return best;
+}
+
+// 한 라운드 매칭 — 조합 일치 경기 최우선
+// 전략: 같은 콤보 쌍 2개를 numM개 고르는 조합 탐색 (백트래킹)
+function matchPlayers(active, numM, PC, OC, roundIdx, mixedUsed){
+
+  function makePairs(pool){
+    const pairs=[];
+    for(let i=0;i<pool.length;i++) for(let j=i+1;j<pool.length;j++){
+      const a=pool[i],b=pool[j];
+      if(!okPartner(a.grade,b.grade,mixedUsed)) continue;
+      const key=[a.grade,b.grade].sort().join('');
+      const isMixed=(a.grade==='A'&&b.grade==='D')||(a.grade==='D'&&b.grade==='A')
+                  ||(a.grade==='B'&&b.grade==='E')||(a.grade==='E'&&b.grade==='B');
+      pairs.push({a,b,key,score:GS[a.grade]+GS[b.grade],hist:PC[a.id][b.id],isMixed});
+    }
+    return pairs;
+  }
+
+  // 조합 일치 경기: 같은 key의 쌍 2개 (선수 겹침 없이)
+  function makeComboMatches(pairs){
+    const byKey={};
+    for(const p of pairs){
+      if(!byKey[p.key]) byKey[p.key]=[];
+      byKey[p.key].push(p);
+    }
+    const matches=[];
+    for(const key of Object.keys(byKey)){
+      const ps=byKey[key];
+      for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
+        const p1=ps[i],p2=ps[j];
+        if(p1.a.id===p2.a.id||p1.a.id===p2.b.id||p1.b.id===p2.a.id||p1.b.id===p2.b.id) continue;
+        const diff=Math.abs(p1.score-p2.score);
+        const hist=p1.hist+p2.hist+OC[p1.a.id][p2.a.id]+OC[p1.a.id][p2.b.id]+OC[p1.b.id][p2.a.id]+OC[p1.b.id][p2.b.id];
+        const avg=(p1.score+p2.score)/2;
+        matches.push({t1:[p1.a,p1.b],t2:[p2.a,p2.b],key,diff,hist,avg,combo:true});
+      }
+    }
+    return matches;
+  }
+
+  let bestResult=null, bestScore=Infinity;
+
+  for(let trial=0;trial<12;trial++){
+    const pool=[...active].sort(()=>Math.random()-.5);
+    const pairs=makePairs(pool);
+    const comboMatches=makeComboMatches(pairs);
+
+    // 조합 일치 경기를 우선순위로 정렬 (diff 작고 hist 작은 것 우선)
+    comboMatches.sort((a,b)=>a.diff*5+a.hist-(b.diff*5+b.hist)+Math.random()*0.5-0.25);
+
+    // 그리디로 겹치지 않게 numM개 선택
+    const used=new Set();
+    const chosen=[];
+
+    for(const m of comboMatches){
+      if(chosen.length>=numM) break;
+      const ids=[m.t1[0].id,m.t1[1].id,m.t2[0].id,m.t2[1].id];
+      if(ids.some(id=>used.has(id))) continue;
+      ids.forEach(id=>used.add(id));
+      chosen.push(m);
+    }
+
+    // 부족하면 남은 선수로 일반 매칭 (조합 불일치 허용)
+    if(chosen.length<numM){
+      const avail=pool.filter(p=>!used.has(p.id));
+      const cands=avail.slice(0,Math.min(avail.length,12));
+      const cn=cands.length;
+      for(let i=0;i<cn&&chosen.length<numM;i++) for(let j=i+1;j<cn&&chosen.length<numM;j++)
+      for(let k=j+1;k<cn&&chosen.length<numM;k++) for(let l=k+1;l<cn&&chosen.length<numM;l++){
+        const grp=[cands[i],cands[j],cands[k],cands[l]];
+        if(grp.some(p=>used.has(p.id))) continue;
+        const sp=bestSplit(getSplits(grp,mixedUsed),PC,OC);
+        if(!sp) continue;
+        const c1=[sp.t1[0].grade,sp.t1[1].grade].sort().join('');
+        const c2=[sp.t2[0].grade,sp.t2[1].grade].sort().join('');
+        chosen.push({t1:sp.t1,t2:sp.t2,diff:sp.diff,avg:sp.avg,combo:c1===c2,hasMixed:sp.hasMixed});
+        grp.forEach(p=>used.add(p.id));
+      }
+    }
+
+    const mismatch=chosen.filter(m=>!m.combo).length;
+    const totalDiff=chosen.reduce((s,m)=>s+m.diff,0);
+    const score=mismatch*100+totalDiff;
+
+    if(score<bestScore){
+      bestScore=score;
+      bestResult=chosen.map(m=>({
+        sp:{t1:m.t1,t2:m.t2,avg:m.avg,diff:m.diff},
+        diff:m.diff, avg:m.avg, hasMixed:m.hasMixed||false
+      }));
+    }
+  }
+
+  if(!bestResult) bestResult=[];
+
+  // mixed 파트너가 실제 사용된 경기 수
+  const mixedCount=bestResult.filter(g=>g.hasMixed).length;
+
+  bestResult.sort((a,b)=>b.avg-a.avg);
+  const M=bestResult.length;
+  const shift=roundIdx % Math.max(M,1);
+
+  const matches=bestResult.map((g,ci)=>({
+    type:'doubles',
+    court:((ci+shift)%M)+1,
+    team1:g.sp.t1,
+    team2:g.sp.t2,
+    diff:g.diff,
+    hasMixed:g.hasMixed
+  })).sort((a,b)=>a.court-b.court);
+
+  return {matches, mixedCount};
+}
+
+// A,B,C 우선으로 단식 선수 2명 선발 (restHist 적게 쉰 순)
+function pickSinglesPlayers(plist, restHist){
+  const priority=['A','B','C'];
+  const candidates=[];
+  for(const g of priority){
+    const inGrade=plist.filter(p=>p.grade===g)
+      .sort((a,b)=>restHist[a.id]-restHist[b.id]);
+    for(const p of inGrade){
+      candidates.push(p);
+      if(candidates.length===2) return candidates;
+    }
+  }
+  // A,B,C 합쳐도 2명 미만이면 D,E에서 보충
+  const remaining=plist.filter(p=>!candidates.find(c=>c.id===p.id)&&!['A','B','C'].includes(p.grade));
+  for(const p of remaining){
+    candidates.push(p);
+    if(candidates.length===2) return candidates;
+  }
+  return candidates;
+}
+
+function buildSchedule(allP, numCourts){
+  const total=allP.length;
+  const plist=allP.map((p,i)=>({...p,id:i}));
+  const rem=total%4;
+  const hasSingles=rem===2||rem===3; // 나머지 2명 또는 3명(단식+대기1)
+  const singlesRestN=rem===3?1:0;    // rem=3이면 단식 외 1명 추가 대기
+
+  const doublesCount=hasSingles?(total-2-singlesRestN):total-rem;
+  const numM=Math.min(numCourts, Math.floor(doublesCount/4));
+  const restN=hasSingles?singlesRestN:(total-numM*4); // 단식 외 일반 대기 수
+
+  // 홀수 등급 (인원수가 홀수인 등급)
+  const oddGrades=GRADES.filter(g=>allP.filter(p=>p.grade===g).length%2!==0);
+
+  const PC=Array.from({length:total},()=>Array(total).fill(0));
+  const OC=Array.from({length:total},()=>Array(total).fill(0));
+  const restHist=new Array(total).fill(0);
+  const singlesHist=new Array(total).fill(0);
+  let mixedUsed=0;
+  const rounds=[];
+
+  // 홀수 대기 순환 인덱스 (등급별)
+  const oddRotation={}; // grade → 다음 대기 순번
+  for(const g of oddGrades) oddRotation[g]=0;
+
+  for(let r=0;r<4;r++){
+    // ── 단식 선발 (rem===2일 때) ──
+    let singlesPlayers=[];
+    if(hasSingles){
+      let found=false;
+      for(const g of ['A','B','C']){
+        const inGrade=[...plist].filter(p=>p.grade===g)
+          .sort((a,b)=>(singlesHist[a.id]-singlesHist[b.id])||Math.random()-.5);
+        const fresh=inGrade.filter(p=>singlesHist[p.id]===0);
+        if(fresh.length>=2){ singlesPlayers=fresh.slice(0,2); found=true; break; }
+      }
+      if(!found){
+        const bGrade=[...plist].filter(p=>p.grade==='B')
+          .sort((a,b)=>(singlesHist[a.id]-singlesHist[b.id])||Math.random()-.5);
+        if(bGrade.length>=2){ singlesPlayers=bGrade.slice(0,2); found=true; }
+      }
+      if(!found){
+        const pool=[...plist].filter(p=>['A','B','C'].includes(p.grade))
+          .sort((a,b)=>(singlesHist[a.id]-singlesHist[b.id])||Math.random()-.5);
+        singlesPlayers=pool.slice(0,2);
+      }
+      if(singlesPlayers.length<2){
+        const extra=[...plist].filter(p=>!singlesPlayers.find(s=>s.id===p.id))
+          .sort((a,b)=>(singlesHist[a.id]-singlesHist[b.id])||Math.random()-.5);
+        singlesPlayers=[...singlesPlayers,...extra].slice(0,2);
+      }
+      singlesPlayers.forEach(p=>singlesHist[p.id]++);
+    }
+
+    // ── 대기자 선발 ──
+    let rest=[];
+    if(restN>0){
+      if(restN===1 && oddGrades.length>0){
+        // 홀수 1명 대기: 홀수 등급들을 라운드마다 순환
+        const dutyGrade=oddGrades[r % oddGrades.length];
+        const inGrade=plist.filter(p=>p.grade===dutyGrade && !singlesPlayers.find(s=>s.id===p.id));
+        inGrade.sort((a,b)=>(restHist[a.id]-restHist[b.id])||Math.random()-.5);
+        if(inGrade.length>0){ rest=[inGrade[0]]; rest.forEach(p=>restHist[p.id]++); }
+      } else {
+        const eligible=plist.filter(p=>!singlesPlayers.find(s=>s.id===p.id));
+        rest=eligible.sort((a,b)=>(restHist[a.id]-restHist[b.id])||Math.random()-.5).slice(0,restN);
+        rest.forEach(p=>restHist[p.id]++);
+      }
+    }
+
+    const active=plist.filter(p=>
+      !singlesPlayers.find(s=>s.id===p.id) && !rest.find(x=>x.id===p.id)
+    );
+    const {matches, mixedCount}=matchPlayers(active,numM,PC,OC,r,mixedUsed);
+    mixedUsed+=mixedCount;
+
+    // 단식 경기 추가
+    if(singlesPlayers.length===2){
+      const [s1,s2]=singlesPlayers;
+      matches.push({
+        type:'singles',
+        court: numM+1, // 복식 코트 다음 번호
+        team1:[s1],
+        team2:[s2],
+        diff:Math.abs(GS[s1.grade]-GS[s2.grade])
+      });
+      OC[s1.id][s2.id]++; OC[s2.id][s1.id]++;
+    }
+
+    matches.forEach(m=>{
+      if(m.type==='singles') return;
+      const[a,b]=m.team1,[c,d]=m.team2;
+      PC[a.id][b.id]++;PC[b.id][a.id]++;
+      PC[c.id][d.id]++;PC[d.id][c.id]++;
+      for(const p1 of[a,b]) for(const p2 of[c,d]){OC[p1.id][p2.id]++;OC[p2.id][p1.id]++;}
+    });
+    rounds.push({matches,restPlayers:rest});
+  }
+  return{rounds,numCourts:numM};
+}
+
+// ── 생성 ──
+function generate(){
+  const all=allPlayers();
+  if(all.length<4) return;
+  scheduleData=buildSchedule(all, autoCourts(all.length));
+  renderResult();
+}
+
+// ── 렌더 ──
+function renderResult(){
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('result').classList.add('animate-in');
+  const tabs=document.getElementById('round-tabs');
+  tabs.innerHTML=`<button class="round-tab active" onclick="switchRound('all',this)">전체보기</button>`
+    +[0,1,2,3].map(i=>`<button class="round-tab" onclick="switchRound(${i},this)">${i+1}라운드</button>`).join('');
+  currentRound='all';
+  renderBracket();
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function switchRound(r,btn){
+  currentRound=r;
+  document.querySelectorAll('.round-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBracket();
+}
+
+function renderBracket(){
+  const el=document.getElementById('bracket-content');
+  if(currentRound==='all'){
+    el.innerHTML=`<div class="all-rounds">${
+      scheduleData.rounds.map((rd,ri)=>`
+        <div>
+          <div class="round-title">🎾 ${ri+1}라운드</div>
+          <div class="courts-grid">${rd.matches.map((m,mi)=>cardHTML(m,ri,mi)).join('')}</div>
+          ${rd.restPlayers.length?`<div class="rest-bar">😴 대기: ${rd.restPlayers.map(p=>`<strong>${p.name}</strong>(${p.grade})`).join(', ')}</div>`:''}
+        </div>`).join('')
+    }</div>`;
+  } else {
+    const rd=scheduleData.rounds[currentRound];
+    el.innerHTML=`<div class="courts-grid">${rd.matches.map((m,mi)=>cardHTML(m,currentRound,mi)).join('')}</div>
+      ${rd.restPlayers.length?`<div class="rest-bar" style="margin-top:14px">😴 대기: ${rd.restPlayers.map(p=>`<strong>${p.name}</strong>(${p.grade})`).join(', ')}</div>`:''}`;
+  }
+}
+
+function cardHTML(m,ri,mi){
+  // 단식 경기
+  if(m.type==='singles'){
+    const s1=m.team1[0], s2=m.team2[0];
+    return `<div class="court-card" style="border:2px solid var(--yellow-dark)">
+      <div class="court-card-header" style="background:linear-gradient(135deg,#b7950b,#d4ac0d)">
+        <span class="court-num">코트 ${m.court}</span>
+        <span class="court-type-badge">👤 단식</span>
+      </div>
+      <div class="court-body">
+        <div class="match-label">단식 경기 (A/B/C 우선 배정)</div>
+        <div class="team-vs">
+          <div class="team-box" style="background:#fffbea;border-color:var(--yellow-dark);text-align:center">
+            <div class="team-info">${s1.grade}등급</div>
+            <div class="player-tag" onclick="openSwap(${ri},${mi},0,0)" title="클릭해서 교체" style="justify-content:center">
+              <span class="player-grade ${s1.grade}">${s1.grade}</span>
+              <span>${s1.name}</span>
+              <span style="font-size:.65rem;color:#ccc;margin-left:2px">✎</span>
+            </div>
+          </div>
+          <span class="vs-badge">VS</span>
+          <div class="team-box" style="background:#fffbea;border-color:var(--yellow-dark);text-align:center">
+            <div class="team-info">${s2.grade}등급</div>
+            <div class="player-tag" onclick="openSwap(${ri},${mi},1,0)" title="클릭해서 교체" style="justify-content:center">
+              <span class="player-grade ${s2.grade}">${s2.grade}</span>
+              <span>${s2.name}</span>
+              <span style="font-size:.65rem;color:#ccc;margin-left:2px">✎</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // 복식 경기
+  const prem=m.court<=2;
+  const warn=m.diff>1;
+
+  function teamBox(team,ti){
+    const gs=team.reduce((s,p)=>s+GS[p.grade],0);
+    const grades=team.map(p=>p.grade).sort().join('+');
+    return `<div class="team-box${warn?' warn':''}">
+      <div class="team-info">${grades} (${gs}점)</div>
+      <div class="team-players">
+        ${team.map((p,pi)=>`
+          <div class="player-tag" onclick="openSwap(${ri},${mi},${ti},${pi})" title="클릭해서 교체">
+            <span class="player-grade ${p.grade}">${p.grade}</span>
+            <span>${p.name}</span>
+            <span style="font-size:.65rem;color:#ccc;margin-left:2px">✎</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="court-card">
+    <div class="court-card-header ${prem?'premium':'normal'}">
+      <span class="court-num">코트 ${m.court} ${prem?'⭐':''}</span>
+      <span class="court-type-badge">👥 복식${warn?`<span class="warn-badge">불균형</span>`:''}</span>
+    </div>
+    <div class="court-body">
+      <div class="match-label">복식 경기${warn?' ⚠️ 조정 권장':''}</div>
+      <div class="team-vs">${teamBox(m.team1,0)}<span class="vs-badge">VS</span>${teamBox(m.team2,1)}</div>
+    </div>
+  </div>`;
+}
+
+// ── 선수 교체 모달 ──
+let swapTarget=null;
+
+function openSwap(ri,mi,ti,pi){
+  swapTarget={ri,mi,ti,pi};
+  const rd=scheduleData.rounds[ri];
+  const m=rd.matches[mi];
+  const from=ti===0?m.team1[pi]:m.team2[pi];
+
+  document.getElementById('modal-from').textContent=`${from.grade}등급 ${from.name}`;
+
+  // 이 라운드 모든 선수 + 대기자
+  const everyone=[
+    ...rd.matches.flatMap(mx=>[...mx.team1,...mx.team2]),
+    ...rd.restPlayers
+  ];
+
+  document.getElementById('modal-grid').innerHTML=everyone.map(p=>{
+    const self=p.id===from.id;
+    return `<div class="swap-chip ${p.grade}${self?' self':''}"
+      ${self?'':'onclick="doSwap('+p.id+')"'}
+      title="${p.name}(${p.grade})">
+      ${p.grade} ${p.name}
+    </div>`;
+  }).join('');
+
+  document.getElementById('edit-modal').classList.remove('hidden');
+}
+
+function doSwap(toId){
+  const{ri,mi,ti,pi}=swapTarget;
+  const rd=scheduleData.rounds[ri];
+  const m=rd.matches[mi];
+  const fromTeam=ti===0?m.team1:m.team2;
+  const fromP=fromTeam[pi];
+
+  // toId 선수 찾기
+  let toP=null,toLoc=null;
+  for(let i=0;i<rd.matches.length;i++){
+    for(let t=0;t<2;t++){
+      const team=t===0?rd.matches[i].team1:rd.matches[i].team2;
+      for(let p=0;p<team.length;p++){
+        if(team[p].id===toId){toP=team[p];toLoc={i,t,p};break;}
+      }
+    }
+  }
+  if(!toP){
+    const ri2=rd.restPlayers.findIndex(p=>p.id===toId);
+    if(ri2>=0){toP=rd.restPlayers[ri2];toLoc={rest:ri2};}
+  }
+  if(!toP){closeModal();return;}
+
+  // 교체
+  if(toLoc.rest!=null){
+    rd.restPlayers[toLoc.rest]=fromP;
+  } else {
+    const toTeam=toLoc.t===0?rd.matches[toLoc.i].team1:rd.matches[toLoc.i].team2;
+    toTeam[toLoc.p]=fromP;
+  }
+  fromTeam[pi]=toP;
+
+  // diff 업데이트
+  m.diff=Math.abs(
+    (GS[m.team1[0].grade]+GS[m.team1[1].grade])-(GS[m.team2[0].grade]+GS[m.team2[1].grade])
+  );
+
+  closeModal();
+  renderBracket();
+}
+
+function closeModal(){
+  document.getElementById('edit-modal').classList.add('hidden');
+  swapTarget=null;
+}
+
+// ── 샘플 / 초기화 ──
+function loadSample(){
+  players={
+    A:[{name:'김철수',grade:'A'},{name:'이영희',grade:'A'},{name:'박지호',grade:'A'}],
+    B:[{name:'최민준',grade:'B'},{name:'정수진',grade:'B'},{name:'강동원',grade:'B'},{name:'윤서연',grade:'B'}],
+    C:[{name:'임태양',grade:'C'},{name:'한지민',grade:'C'},{name:'오민석',grade:'C'},{name:'신예린',grade:'C'},{name:'류재원',grade:'C'}],
+    D:[{name:'문소희',grade:'D'},{name:'장현우',grade:'D'},{name:'배성진',grade:'D'},{name:'고은지',grade:'D'}],
+    E:[{name:'김신입',grade:'E'},{name:'이초보',grade:'E'},{name:'박새내기',grade:'E'}]
+  };
+  GRADES.forEach(g=>renderGrid(g));
+  updateStats();
+}
+
+function clearAll(){
+  players={A:[],B:[],C:[],D:[],E:[]};
+  GRADES.forEach(g=>renderGrid(g));
+  updateStats();
+  document.getElementById('result').classList.add('hidden');
+}
+
+init();
+</script>
+</body>
+</html>
